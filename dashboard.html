@@ -1,0 +1,207 @@
+                                                                               <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan a trip — Wayfare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { display: block; padding-top: 100px; }
+    .dash-shell { margin: 0 auto; }
+    .plan-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 8px;
+    }
+    .plan-form .field.full { grid-column: 1 / -1; }
+    .result { text-align: left; margin-top: 32px; display: none; }
+    .result.visible { display: block; }
+    .result h2 {
+      font-family: 'Fraunces', serif;
+      color: var(--teal);
+      font-size: 1.3rem;
+      margin: 26px 0 10px;
+    }
+    .result h2:first-child { margin-top: 0; }
+    .day-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .day-card h3 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal-light);
+      margin: 0 0 8px;
+    }
+    .day-card p { margin: 4px 0; font-size: 0.92rem; color: var(--ink); }
+    ul.tips { padding-left: 20px; margin: 6px 0; }
+    ul.tips li { margin-bottom: 4px; font-size: 0.92rem; }
+    .loading { color: #5c6b62; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+    .tag-input { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .tag-input label {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem; cursor: pointer;
+      font-family: 'Inter', sans-serif; text-transform: none; letter-spacing: 0;
+      color: var(--ink);
+    }
+    .tag-input input { width: auto; padding: 0; }
+  </style>
+</head>
+<body>
+
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="10" stroke="#1B4B43" stroke-width="1.6"/>
+      <path d="M12 4L14 11L21 12L14 13L12 20L10 13L3 12L10 11L12 4Z" fill="#C9A227"/>
+    </svg>
+    Wayfare
+  </div>
+
+  <div class="dash-shell">
+    <div class="dash-header">
+      <h1>Hi {{ user.name }}, where to?</h1>
+      <a class="logout-link" href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+
+    <div class="dash-card" style="text-align:left;">
+      <form id="plan-form" class="plan-form">
+        <div class="field full">
+          <label for="destination">Destination</label>
+          <input type="text" id="destination" name="destination" placeholder="Kyoto, Japan" required>
+        </div>
+        <div class="field">
+          <label for="days">Trip length (days)</label>
+          <input type="number" id="days" name="days" min="1" max="21" value="5" required>
+        </div>
+        <div class="field">
+          <label for="start_date">Start date (optional)</label>
+          <input type="date" id="start_date" name="start_date">
+        </div>
+        <div class="field full">
+          <label>Budget</label>
+          <div class="tag-input">
+            <label><input type="radio" name="budget" value="budget"> Budget</label>
+            <label><input type="radio" name="budget" value="moderate" checked> Moderate</label>
+            <label><input type="radio" name="budget" value="luxury"> Luxury</label>
+          </div>
+        </div>
+        <div class="field full">
+          <label>Interests</label>
+          <div class="tag-input">
+            {% for interest in ["Food", "Culture", "Nature", "Nightlife", "History", "Shopping", "Adventure"] %}
+              <label><input type="checkbox" name="interests" value="{{ interest }}"> {{ interest }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="field full">
+          <button type="submit" class="btn">Plan my trip</button>
+        </div>
+      </form>
+
+      <p id="loading" class="loading" style="display:none;">Building your itinerary…</p>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('plan-form');
+    const loading = document.getElementById('loading');
+    const resultEl = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const interests = fd.getAll('interests');
+      const payload = {
+        destination: fd.get('destination'),
+        days: parseInt(fd.get('days'), 10),
+        budget: fd.get('budget'),
+        interests: interests,
+        start_date: fd.get('start_date') || ''
+      };
+
+      resultEl.classList.remove('visible');
+      resultEl.innerHTML = '';
+      loading.style.display = 'block';
+
+      try {
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        loading.style.display = 'none';
+
+        if (data.error) {
+          resultEl.innerHTML = `<div class="error-msg">${data.error}</div>`;
+          resultEl.classList.add('visible');
+          return;
+        }
+
+        renderPlan(data);
+      } catch (err) {
+        loading.style.display = 'none';
+        resultEl.innerHTML = `<div class="error-msg">Something went wrong: ${err.message}</div>`;
+        resultEl.classList.add('visible');
+      }
+    });
+
+    function renderPlan(data) {
+      let html = '';
+      html += `<h2>${data.destination}</h2><p>${data.summary || ''}</p>`;
+      if (data.best_time) html += `<p><strong>Best time to visit:</strong> ${data.best_time}</p>`;
+      if (data.budget_estimate) html += `<p><strong>Estimated budget:</strong> ${data.budget_estimate}</p>`;
+
+      if (data.highlights && data.highlights.length) {
+        html += `<h2>Highlights</h2><ul class="tips">`;
+        data.highlights.forEach(h => html += `<li>${h}</li>`);
+        html += `</ul>`;
+      }
+
+      if (data.itinerary && data.itinerary.length) {
+        html += `<h2>Day-by-day itinerary</h2>`;
+        data.itinerary.forEach(d => {
+          html += `<div class="day-card">
+            <h3>Day ${d.day}${d.title ? ' — ' + d.title : ''}</h3>
+            ${d.morning ? `<p><strong>Morning:</strong> ${d.morning}</p>` : ''}
+            ${d.afternoon ? `<p><strong>Afternoon:</strong> ${d.afternoon}</p>` : ''}
+            ${d.evening ? `<p><strong>Evening:</strong> ${d.evening}</p>` : ''}
+            ${d.accommodation ? `<p><strong>Stay:</strong> ${d.accommodation}</p>` : ''}
+            ${d.meals ? `<p><strong>Eat:</strong> ${d.meals}</p>` : ''}
+          </div>`;
+        });
+      }
+
+      if (data.travel_tips && data.travel_tips.length) {
+        html += `<h2>Travel tips</h2><ul class="tips">`;
+        data.travel_tips.forEach(t => html += `<li>${t}</li>`);
+        html += `</ul>`;
+      }
+
+      if (data.packing_essentials && data.packing_essentials.length) {
+        html += `<h2>Packing essentials</h2><ul class="tips">`;
+        data.packing_essentials.forEach(p => html += `<li>${p}</li>`);
+        html += `</ul>`;
+      }
+
+      if (data.local_phrases && data.local_phrases.length) {
+        html += `<h2>Useful phrases</h2><ul class="tips">`;
+        data.local_phrases.forEach(p => html += `<li><strong>${p.phrase}:</strong> ${p.translation}</li>`);
+        html += `</ul>`;
+      }
+
+      resultEl.innerHTML = html;
+      resultEl.classList.add('visible');
+    }
+  </script>
+
+</body>
+</html>

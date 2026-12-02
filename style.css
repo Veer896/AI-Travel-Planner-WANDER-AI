@@ -1,0 +1,263 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #1f2a24;
+  --paper: #fbf6ec;
+  --paper-dim: #f2e8d5;
+  --teal: #1b4b43;
+  --teal-light: #2e6e5f;
+  --gold: #c9a227;
+  --line: #d8cba9;
+  --error: #b3452c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--paper-dim);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(27,75,67,0.08) 1px, transparent 0);
+  background-size: 22px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.brand {
+  position: fixed;
+  top: 28px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--teal);
+  letter-spacing: 0.01em;
+}
+
+.brand svg { width: 22px; height: 22px; }
+
+/* ── Boarding pass card ── */
+.pass {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-height: 480px;
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: 0 30px 60px -20px rgba(27,75,67,0.35);
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .pass { grid-template-columns: 1fr; }
+  .pass-stub { display: none; }
+}
+
+.pass-main {
+  padding: 52px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-light);
+  margin-bottom: 10px;
+}
+
+h1.title {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 2.1rem;
+  margin: 0 0 8px 0;
+  color: var(--ink);
+}
+
+.subtitle {
+  color: #5c6b62;
+  margin: 0 0 32px 0;
+  font-size: 0.95rem;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+
+.btn {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--teal);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.15s ease;
+}
+
+.btn:hover { background: var(--teal-light); }
+
+.switch-link {
+  margin-top: 22px;
+  font-size: 0.88rem;
+  color: #5c6b62;
+}
+
+.switch-link a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch-link a:hover { text-decoration: underline; }
+
+.error-msg {
+  background: #fbeae4;
+  border: 1px solid var(--error);
+  color: var(--error);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+}
+
+/* ── Stub side (ticket-style) ── */
+.pass-stub {
+  background: var(--teal);
+  color: var(--paper);
+  padding: 40px 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 2px dashed rgba(251,246,236,0.35);
+}
+
+.pass-stub::before,
+.pass-stub::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: var(--paper-dim);
+  border-radius: 50%;
+  left: -13px;
+}
+.pass-stub::before { top: -13px; }
+.pass-stub::after { bottom: -13px; }
+
+.stub-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.stub-value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.15rem;
+  margin-bottom: 22px;
+}
+
+.stub-code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+  line-height: 1.6;
+}
+
+/* ── Dashboard ── */
+.dash-shell {
+  width: 100%;
+  max-width: 720px;
+}
+
+.dash-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.dash-header h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.9rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.logout-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
+  text-decoration: none;
+  border-bottom: 1px solid var(--teal);
+  padding-bottom: 2px;
+}
+
+.dash-card {
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 44px;
+  box-shadow: 0 24px 48px -20px rgba(27,75,67,0.3);
+  text-align: center;
+}
+
+.dash-card p.lede {
+  color: #5c6b62;
+  max-width: 46ch;
+  margin: 14px auto 0;
+}

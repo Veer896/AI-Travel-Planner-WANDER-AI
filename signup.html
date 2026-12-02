@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account — Wayfare</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="10" stroke="#1B4B43" stroke-width="1.6"/>
+      <path d="M12 4L14 11L21 12L14 13L12 20L10 13L3 12L10 11L12 4Z" fill="#C9A227"/>
+    </svg>
+    Wayfare
+  </div>
+
+  <div class="pass">
+    <div class="pass-main">
+      <div class="eyebrow">Start planning</div>
+      <h1 class="title">Create your account</h1>
+      <p class="subtitle">Takes about a minute. No credit card, no fuss.</p>
+
+      {% if error %}
+        <div class="error-msg">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('signup') }}">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Ada Lovelace" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="At least 6 characters" required>
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required>
+        </div>
+        <button type="submit" class="btn">Create account</button>
+      </form>
+
+      <p class="switch-link">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+
+    <div class="pass-stub">
+      <div>
+        <div class="stub-label">Passenger</div>
+        <div class="stub-value">New</div>
+        <div class="stub-label">Status</div>
+        <div class="stub-value" style="font-size:1rem;">Ticketing</div>
+      </div>
+      <div class="stub-code">WF · 002<br>CLASS AI-PLANNED</div>
+    </div>
+  </div>
+
+</body>
+</html>
